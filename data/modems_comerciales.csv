@@ -1,0 +1,4 @@
+modem,banda,f_min_khz,f_max_khz,alcance_km,tasa_max_bps,fuente
+Teledyne Benthos ATM,LF,9,14,6,15360,https://www.teledynemarine.com/brands/benthos/acoustic-modems
+Teledyne Benthos ATM,MF,16,21,4,15360,https://www.teledynemarine.com/brands/benthos/acoustic-modems
+Teledyne Benthos ATM,Band C,22,27,2,15360,https://www.teledynemarine.com/brands/benthos/acoustic-modems

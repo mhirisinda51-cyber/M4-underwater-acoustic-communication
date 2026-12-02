@@ -1,0 +1,4 @@
+modem,fc_khz,B_hz,d_km,TL_db,NL_db,SNR_db,shannon_bps,published_bps,efficiency,SL_min_db,coherent
+Teledyne Benthos ATM LF,11.50,5000.00,6.00,84.70,65.23,40.07,66556.93,15360.00,0.23,158.63,True
+Teledyne Benthos ATM MF,18.50,5000.00,4.00,86.43,61.45,42.12,69956.36,15360.00,0.22,156.58,True
+Teledyne Benthos ATM Band C,24.50,5000.00,2.00,77.81,59.43,52.76,87628.32,15360.00,0.18,145.94,True
