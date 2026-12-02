@@ -1,5 +1,7 @@
 import matplotlib.pyplot as plt
 
+from config import FIG_DIR
+
 
 # Idealized modulation comparison.
 # Assumption: all schemes use the same symbol rate.
@@ -60,8 +62,8 @@ def main():
     plt.title("Ideal Data Rate at the Same Symbol Rate")
     plt.grid(axis="y", alpha=0.3)
     plt.tight_layout()
-    plt.savefig("docs/modulation_comparison.png", dpi=300)
-    plt.show()
+    plt.savefig(FIG_DIR / "modulation_comparison.png", dpi=300)
+    plt.close()
 
 
 if __name__ == "__main__":

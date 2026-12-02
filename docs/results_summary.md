@@ -1,72 +1,49 @@
-\# Resultados preliminares
+# Resumen de resultados
 
+Todas las cifras se regeneran con `python src/run_all.py`.
 
+## 1. Absorción y pérdida de transmisión
 
-\## 1. Pérdida de transmisión
+| f (kHz) | α (dB/km) | TL 1 km (dB) | TL 10 km (dB) |
+|---:|---:|---:|---:|
+| 5 | 0,382 | 60,38 | 83,82 |
+| 10 | 1,187 | 61,19 | 91,87 |
+| 20 | 4,134 | 64,13 | 121,34 |
+| 30 | 8,280 | 68,28 | 162,80 |
+| 50 | 17,467 | 77,47 | 254,67 |
 
+![Pérdida](figures/propagation_loss.png)
 
+## 2. SNR y capacidad (modelo base: SL = 190 dB, NL = 60 dB en B = 1 kHz)
 
-El modelo estima la pérdida de transmisión acústica submarina mediante la propagación esférica (con un factor de propagación de 20) y la absorción de Thorp. La pérdida aumenta con la distancia y la frecuencia. Por tanto, bajo las hipótesis actuales del modelo, las frecuencias más altas tienen un alcance de comunicación útil menor.
+A 10 km: SNR = 46,18 dB (5 kHz), 38,13 dB (10 kHz), 8,66 dB (20 kHz), −32,80 dB (30 kHz).
+Capacidad de Shannon: 15,34 kbit/s, 12,67 kbit/s, 3,06 kbit/s y ≈ 0.
 
+![SNR](figures/snr_vs_distance.png)
+![Capacidad](figures/capacity_vs_distance.png)
 
+## 3. Banda de frecuencias óptima (ruido de Stojanovic)
 
-\## 2. Relación señal-ruido (SNR)
+| Distancia | 0,5 km | 1 km | 2 km | 5 km | 10 km | 20 km |
+|---|---:|---:|---:|---:|---:|---:|
+| f óptima (kHz) | 27,0 | 20,2 | 14,1 | 8,6 | 5,9 | 4,0 |
 
+![Frecuencia óptima](figures/snr_relativa_frecuencia.png)
 
+## 4. Modulaciones (BER 10⁻⁵, AWGN, 1000 símbolos/s)
 
-El primer modelo de SNR utiliza un nivel de fuente supuesto de 190 dB y un nivel de ruido de 60 dB. Estos valores son ilustrativos y no corresponden a mediciones ni a las especificaciones de un módem acústico concreto.
+| Modulación | Eb/N0 requerida | SNR requerida | Tasa ideal |
+|---|---:|---:|---:|
+| BPSK | 9,6 dB | 9,6 dB | 1000 bit/s |
+| QPSK | 9,6 dB | 12,6 dB | 2000 bit/s |
+| 16-QAM | 13,4 dB | 19,4 dB | 4000 bit/s |
 
+SNR requerida = Eb/N0 + 10·log10(bits/símbolo).
 
+## 5. Latencia (solo ida, c = 1500 m/s)
 
-La SNR estimada disminuye al aumentar la distancia y la frecuencia. A 10 km, el modelo actual estima aproximadamente 46,18 dB a 5 kHz, 38,13 dB a 10 kHz, 8,66 dB a 20 kHz y −32,80 dB a 30 kHz.
+0,67 s a 1 km; 3,33 s a 5 km; 6,67 s a 10 km.
 
-\## 3. Capacidad teórica
+## 6. Validación
 
-
-
-El modelo de capacidad de Shannon utiliza un ancho de banda provisional de 1.000 Hz. Los resultados representan límites teóricos, no velocidades de transmisión garantizadas para un módem real.
-
-
-
-La capacidad teórica estimada disminuye al aumentar la distancia y la frecuencia. A 10 km, el modelo obtiene aproximadamente 15,34 kbps a 5 kHz, 12,67 kbps a 10 kHz y 3,06 kbps a 20 kHz. Estos valores se calculan con un ancho de banda supuesto de 1 kHz y no representan velocidades garantizadas de un módem real.
-
-
-
-!\[Capacidad teórica estimada en función de la distancia](capacity\_vs\_distance.png)
-
-\## 4. Retardo de propagación
-
-
-
-Suponiendo una velocidad del sonido de 1.500 m/s, el retardo de propagación estimado en un solo sentido es de aproximadamente 0,67 segundos por kilómetro. Esto corresponde a unos 3,33 segundos a 5 km y 6,67 segundos a 10 km, sin incluir los retardos de procesamiento ni los del protocolo de comunicación.
-
-
-
-\## 5. Limitaciones y próximos pasos
-
-
-
-Estos son resultados preliminares basados en hipótesis simplificadas. Antes de extraer conclusiones definitivas, es necesario revisar el nivel de fuente, el modelo de ruido, el ancho de banda, el modelo de propagación y las limitaciones de los módems reales.
-
-
-
-El siguiente paso consiste en comparar el modelo con las especificaciones publicadas de módems acústicos comerciales, utilizando condiciones de funcionamiento comparables.
-
-\## 6. Comparación ilustrativa de modulaciones
-
-
-
-Se compararon BPSK, QPSK y 16-QAM con un ancho de banda supuesto de 1.000 Hz. El modelo considera una tasa de símbolos igual al ancho de banda y utiliza umbrales aproximados de Eb/N₀ para estimar si cada modulación puede funcionar con la SNR calculada.
-
-
-
-En estas condiciones, las tasas ideales estimadas son de 1.000 bps para BPSK, 2.000 bps para QPSK y 4.000 bps para 16-QAM cuando se alcanza el umbral requerido. Si la SNR queda por debajo del umbral, el modelo asigna una tasa de 0 bps.
-
-
-
-Los resultados muestran el compromiso entre tasa de datos y robustez: las modulaciones de orden superior pueden transmitir más bits por símbolo, pero requieren una SNR mayor. Por ejemplo, a 5 km y 30 kHz, el modelo permite BPSK y QPSK, pero no 16-QAM. A 10 km y 20 kHz, ninguna de las tres modulaciones alcanza su umbral.
-
-
-
-Estos resultados son ilustrativos, no velocidades garantizadas. Los umbrales son aproximaciones para un canal AWGN y una BER objetivo cercana a 10⁻⁵; no representan especificaciones de un módem submarino comercial.
-
+Ver `modem_validation.md`.

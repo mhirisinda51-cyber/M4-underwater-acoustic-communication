@@ -27,7 +27,8 @@ Los principales objetivos son:
 
 - Estudiar la absorción acústica del agua mediante la fórmula de Thorp.
 - Analizar las pérdidas de propagación en función de la distancia y la frecuencia.
-- Modelar el ruido ambiente y calcular la relación señal-ruido (SNR).
+- Modelar el ruido ambiente (modelo de Stojanovic) y calcular la relación señal-ruido (SNR).
+- Deducir la banda de frecuencias óptima en función de la distancia.
 - Estimar la capacidad teórica del canal utilizando la fórmula de Shannon.
 - Comparar diferentes técnicas de modulación.
 - Analizar la relación entre el alcance de comunicación y la tasa de datos.
@@ -51,39 +52,59 @@ También se han comparado distintas modulaciones y se ha calculado la latencia d
 
 ## 6. Organización del repositorio
 
-- `data/`: datos y parámetros utilizados en las simulaciones.
-- `src/`: código fuente del modelo de comunicación.
-- `notebooks/`: cálculos, pruebas, experimentos y análisis.
-- `docs/`: documentación, referencias y memoria del proyecto.
-- `previous_rov_project/`: material seleccionado del proyecto ROV anterior, utilizado como contexto de aplicación.
+```
+data/        modems_comerciales.csv (datos publicados para la validación)
+src/         código del modelo (un módulo por etapa) y run_all.py
+tests/       casos de prueba con resultado conocido (pytest)
+notebooks/   analisis_modelo.ipynb (reproduce los resultados principales)
+docs/        figuras, tablas de resultados, hipótesis, validación y bitácora de IA
+previous_rov_project/  material del proyecto ROV anterior (contexto)
+```
 
-## 7. Resultados
+| Módulo | Qué calcula |
+|---|---|
+| `thorp_model.py` | Absorción de Thorp α(f) en dB/km |
+| `propagation_loss.py` | Pérdida total TL = 20·log10(d) + α·d |
+| `noise_snr.py` | SNR = SL − TL − NL (modelo base, ruido constante) |
+| `noise_model.py` | Ruido ambiente dependiente de f (Stojanovic, 2006) |
+| `optimal_frequency.py` | Banda de frecuencias óptima frente a la distancia |
+| `capacity_model.py` | Capacidad de Shannon |
+| `modulation_model.py` | BPSK, QPSK y 16-QAM con umbrales de SNR |
+| `propagation_delay.py` | Latencia de propagación |
+| `validation.py` | Contraste cuantitativo con módems comerciales |
 
-El modelo permite analizar cómo la distancia y la frecuencia afectan a la comunicación acústica submarina. Se han generado gráficas de pérdidas de propagación, SNR y capacidad teórica del canal, además de comparaciones entre distancia y tasa de datos.
+## 7. Resultados principales
 
-Los resultados muestran el compromiso entre alcance y tasa de transmisión. También se ha considerado la latencia de propagación y se han contextualizado las estimaciones mediante una comparación cualitativa con módems acústicos comerciales.
+- La absorción pasa de 0,38 dB/km a 5 kHz a 17,5 dB/km a 50 kHz.
+- A 10 km (modelo base, B = 1 kHz) la capacidad teórica es ≈ 15,3 kbit/s a 5 kHz y ≈ 0 a 30 kHz.
+- Banda óptima (ruido de Stojanovic): ≈ 20 kHz a 1 km, ≈ 9 kHz a 5 km, ≈ 6 kHz a 10 km.
+- Latencia: 0,67 s por kilómetro (solo ida).
+- Validación: las tasas publicadas por Teledyne Benthos (15,36 kbit/s) quedan por debajo de la cota de Shannon del modelo (≈ 20 % de la cota).
 
-Los valores obtenidos son estimaciones de un modelo simplificado y dependen de los parámetros utilizados.
+Detalle en [docs/results_summary.md](docs/results_summary.md), [docs/modem_validation.md](docs/modem_validation.md) y [docs/model_assumptions.md](docs/model_assumptions.md).
+
+![Capacidad](docs/figures/capacity_vs_distance.png)
 
 ## 8. Estado del proyecto
 
-Modelo implementado y analizado. Los scripts y la documentación del proyecto están disponibles en este repositorio.
+Modelo implementado, verificado con tests y contrastado con datos publicados.
+La bitácora de uso de IA está en [docs/bitacora_ia.md](docs/bitacora_ia.md).
 
-## 9. Referencias iniciales
+## 9. Referencias
 
 - Zia, M. Y. I., Poncela, J. y Otero, P. (2021). *State-of-the-art underwater acoustic communication modems: Classifications, analyses and design challenges*. Wireless Personal Communications, 116(2), 1325–1360. https://doi.org/10.1007/s11277-020-07431-x
+- Stojanovic, M. (2006). *On the relationship between capacity and distance in an underwater acoustic communication channel*. WUWNet '06. https://doi.org/10.1145/1161039.1161049
+- Teledyne Benthos, *Acoustic Modem Selection Guide*. https://www.teledynemarine.com/brands/benthos/acoustic-modems
+- UNAVLAB, *uWave Specification*. https://docs.unavlab.com/documentation/EN/uWAVE/uWAVE_Specification_en.html
 
-- Stojanovic, M. (2006). *On the relationship between capacity and distance in an underwater acoustic communication channel*. Proceedings of WUWNet '06. https://doi.org/10.1145/1161039.1161049
+## 10. Cómo reproducir los resultados
 
-## 10. Cómo ejecutar el modelo
+```bash
+python -m venv .venv
+# Windows:      .venv\Scripts\activate
+# Linux/macOS:  source .venv/bin/activate
+pip install -r requirements.txt
 
-Desde la carpeta raíz del repositorio, activa el entorno virtual y ejecuta los scripts:
-
-```bat
-.venv\Scripts\activate
-py src\plot_thorp.py
-py src\plot_propagation_loss.py
-py src\plot_snr.py
-py src\plot_capacity.py
-py src\propagation_delay.py
-py src\modulation_comparison.py
+python src/run_all.py      # regenera tablas, docs/figures/ y docs/results/
+python -m pytest -v        # ejecuta los casos de prueba
+```

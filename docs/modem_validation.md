@@ -1,68 +1,46 @@
-\# Validation with Commercial Underwater Acoustic Modems
+# Validación con módems acústicos comerciales
 
+## Datos publicados
 
+Los datos están en `data/modems_comerciales.csv`.
 
-\## Purpose
-
-
-
-The model estimates underwater acoustic transmission loss, signal-to-noise ratio (SNR), theoretical channel capacity, and propagation delay. These estimates are compared with published specifications of commercial underwater acoustic modems to assess whether the model produces plausible results.
-
-
-
-\## Published specifications
-
-
-
-| Modem | Frequency band | Published data rate | Published range |
-
+| Módem | Banda | Tasa máxima publicada | Alcance típico |
 |---|---|---:|---:|
+| Teledyne Benthos ATM | LF 9–14 kHz | 15 360 bit/s (PSK) | ≥ 6 km |
+| Teledyne Benthos ATM | MF 16–21 kHz | 15 360 bit/s (PSK) | ≥ 4 km |
+| Teledyne Benthos ATM | Band C 22–27 kHz | 15 360 bit/s (PSK) | ≥ 2 km |
 
-| Teledyne Benthos ATM series | LF: 9–14 kHz; MF: 16–21 kHz; Band C: 22–27 kHz | PSK: 2,560–15,360 bps; MFSK: 140–2,400 bps | Typical: LF ≥ 6 km; MF ≥ 4 km; Band C ≥ 2 km |
+Fuente: Teledyne Benthos, *Acoustic Modem Selection Guide*,
+https://www.teledynemarine.com/brands/benthos/acoustic-modems
 
-| UNAVLAB uWave | Not stated in the cited specification | Up to 634 bps | Up to 1,000 m |
+Otro dato de referencia: UNAVLAB uWave, hasta 634 bit/s y hasta 1000 m
+(https://docs.unavlab.com/documentation/EN/uWAVE/uWAVE_Specification_en.html).
+No se usa en el cálculo porque su especificación no indica la banda de frecuencias.
 
+## Método (`src/validation.py`)
 
+Para cada banda: frecuencia central fc, B = ancho de la banda publicada,
+d = alcance publicado. Se calcula TL(d, fc), el ruido en la banda con el modelo de
+Stojanovic (NL = N(fc) + 10·log10 B), la SNR con SL = 190 dB y la cota de Shannon.
+También se calcula el nivel de fuente mínimo para que la cota iguale la tasa publicada.
 
-Sources:
+**Criterio:** ningún módem real puede superar la cota de Shannon, así que la tasa
+publicada debe quedar por debajo de la cota, con un SL mínimo físicamente razonable.
 
-\- Teledyne Benthos, \*Acoustic Modem Selection Guide\*:  
+## Resultados (`docs/results/validation_results.csv`)
 
-&#x20; https://www.teledynemarine.com/brands/benthos/acoustic-modems
+| Banda | SNR | Cota de Shannon | Publicada | Publicada / cota | SL mínimo |
+|---|---:|---:|---:|---:|---:|
+| LF (11,5 kHz, 6 km) | 40,1 dB | 66,6 kbit/s | 15,36 kbit/s | 23 % | 158,6 dB |
+| MF (18,5 kHz, 4 km) | 42,1 dB | 70,0 kbit/s | 15,36 kbit/s | 22 % | 156,6 dB |
+| Band C (24,5 kHz, 2 km) | 52,8 dB | 87,6 kbit/s | 15,36 kbit/s | 18 % | 145,9 dB |
 
-\- UNAVLAB, \*uWave Modem Specification\*:  
+![Validación](figures/validacion_modems.png)
 
-&#x20; https://docs.unavlab.com/documentation/EN/uWAVE/uWAVE\_Specification\_en.html
+## Conclusión
 
-
-
-\## Comparison method and limitations
-
-
-
-The model uses a fixed bandwidth of 1 kHz and illustrative source and noise levels. The commercial modem specifications report data rates and ranges under their own operating conditions.
-
-
-
-The model frequencies of 10 kHz and 20 kHz fall within the published LF and MF bands of the Teledyne Benthos ATM series, respectively. The model will be evaluated at 1 km, 2 km, 5 km, and 10 km, using 20 kHz as a representative frequency within the MF band.
-
-
-
-The model's Shannon capacity is a theoretical upper bound, not a guaranteed practical data rate. Manufacturer specifications describe performance under particular operating conditions and do not guarantee the same results in every underwater environment.
-
-
-
-A direct numerical comparison would require matching the model's frequency, bandwidth, source level, noise assumptions, and operating conditions to those of a specific modem. Since the cited specifications do not provide all these matching parameters, the comparison is qualitative at this stage.
-
-
-
-\## Preliminary conclusion
-
-
-
-The published modem specifications provide useful reference points for evaluating the model's estimated communication range and data rate. However, differences between the model and commercial specifications cannot be interpreted as evidence that either is incorrect, because the model uses simplified assumptions and the operating conditions may differ.
-
-
-
-The current comparison therefore serves as a preliminary plausibility check. A quantitative validation would require more detailed manufacturer data and model inputs matched to a specific modem and operating scenario.
-
+Las tres tasas publicadas quedan por debajo de la cota del modelo (coherente), y los
+módems alcanzan aproximadamente un 20 % de la cota de Shannon, lo esperable en un
+canal real con multitrayecto, Doppler, codificación y sincronización. El SL mínimo
+necesario (146–159 dB) es muy inferior a los ~190 dB supuestos, por lo que el modelo
+no contradice los datos publicados. No es una validación experimental.

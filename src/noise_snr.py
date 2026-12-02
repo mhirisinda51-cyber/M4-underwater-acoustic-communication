@@ -1,7 +1,11 @@
 from propagation_loss import transmission_loss
 
-# Illustrative assumptions for the first test.
-# These are model inputs, not measured values.
+# Hipótesis ilustrativas (no son valores medidos):
+#   SOURCE_LEVEL_DB: nivel de fuente, dB re 1 µPa @ 1 m.
+#   NOISE_LEVEL_DB: nivel de ruido TOTAL en la banda del receptor (B = 1 kHz),
+#   dB re 1 µPa. Equivale a una densidad espectral de 30 dB re µPa²/Hz
+#   (60 − 10·log10(1000)), del orden del modelo de Stojanovic entre 10 y 20 kHz.
+#   Para un ruido dependiente de la frecuencia, ver noise_model.py.
 SOURCE_LEVEL_DB = 190.0
 NOISE_LEVEL_DB = 60.0
 

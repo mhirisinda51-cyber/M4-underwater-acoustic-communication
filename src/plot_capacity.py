@@ -1,6 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+from config import FIG_DIR
+
 from noise_snr import calculate_snr
 from capacity_model import shannon_capacity, BANDWIDTH_HZ
 
@@ -23,5 +25,5 @@ plt.title("Estimated underwater acoustic communication capacity")
 plt.grid(True)
 plt.legend()
 plt.tight_layout()
-plt.savefig("capacity_vs_distance.png", dpi=300)
-plt.show()
+plt.savefig(FIG_DIR / "capacity_vs_distance.png", dpi=300)
+plt.close()
